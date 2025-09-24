@@ -1,0 +1,74 @@
+<!doctype html>
+// shadow
+ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(p.x+6, p.y+10, p.w, p.h);
+// green
+ctx.fillStyle = '#2ecc71'; ctx.fillRect(p.x, p.y, p.w, p.h);
+// flag pole and flag on right side
+ctx.fillStyle = '#666'; ctx.fillRect(p.x + p.w - 8, p.y - 36, 3, 36);
+ctx.fillStyle = '#ff2d55'; ctx.beginPath(); ctx.moveTo(p.x + p.w -5, p.y - 36); ctx.lineTo(p.x + p.w + 12, p.y - 28); ctx.lineTo(p.x + p.w -5, p.y - 20); ctx.closePath(); ctx.fill();
+}
+
+
+// ground
+ctx.fillStyle = '#6B8E23'; ctx.fillRect(0,H-48,W,48);
+ctx.fillStyle = '#4a6b16'; ctx.fillRect(0,H-48,W,6);
+
+
+// ball shadow
+ctx.beginPath(); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.ellipse(ball.x+6, ball.y+ball.r+8, ball.r*0.9, ball.r*0.5,0,0,Math.PI*2); ctx.fill();
+
+
+// ball
+ctx.beginPath(); ctx.fillStyle = '#fff'; ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill();
+ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.lineWidth = 2; ctx.stroke();
+// ball mark
+ctx.beginPath(); ctx.fillStyle = '#e6e6e6'; ctx.arc(ball.x-4, ball.y-4, 3.2, 0, Math.PI*2); ctx.fill();
+
+
+// particles
+for(let pt of particles){ ctx.globalAlpha = Math.max(0, pt.life/40); ctx.beginPath(); ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.arc(pt.x, pt.y, 3,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; }
+
+
+// game over overlay
+if(!running){
+ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0,0,W,H);
+ctx.fillStyle = '#fff'; ctx.font = 'bold 36px system-ui'; ctx.textAlign='center'; ctx.fillText('Spelet slut', W/2, H/2 - 10);
+ctx.font = '18px system-ui'; ctx.fillText('Tryck för att börja om', W/2, H/2 + 26);
+}
+}
+
+
+function loop(ts){
+if(!last) last = ts;
+const dt = ts - last;
+last = ts;
+update(dt);
+draw();
+requestAnimationFrame(loop);
+}
+
+
+// controls
+function flap(){
+if(!running){ reset(); return; }
+ball.vy = flapPower;
+}
+
+
+window.addEventListener('keydown', e=>{ if(e.code==='Space') { e.preventDefault(); flap(); } });
+canvas.addEventListener('mousedown', e=>{ flap(); });
+canvas.addEventListener('touchstart', e=>{ e.preventDefault(); flap(); }, {passive:false});
+
+
+document.getElementById('restart').addEventListener('click', ()=>{ reset(); });
+
+
+// initial platform
+for(let i=0;i<3;i++) spawnPlatform();
+reset();
+requestAnimationFrame(loop);
+
+
+</script>
+</body>
+</html>
